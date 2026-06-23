@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asr_grpo_baseline"
+version = "0.1.0"
+description = "Baseline GRPO-WER RL fine-tuning for speech-to-text ASR (granite-speech)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "torch>=2.2",
+    "torchaudio>=2.2",
+    "transformers>=4.52.0",
+    "accelerate>=0.30.0",
+    "peft>=0.11.0",
+    "datasets>=2.19.0",
+    "evaluate>=0.4.0",
+    "jiwer>=3.0.0",
+    "wandb>=0.17.0",
+    "soundfile>=0.12.1",
+    "librosa>=0.10.0",
+    "numpy>=1.24",
+    "PyYAML>=6.0",
+    "huggingface_hub>=0.23.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

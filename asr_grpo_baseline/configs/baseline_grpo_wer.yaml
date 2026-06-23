@@ -1,0 +1,87 @@
+# Baseline GRPO-WER configuration for granite-speech ASR (Part 1).
+# CLI flags in the scripts override any value here.
+
+model_id: ibm-granite/granite-speech-3.3-2b
+target_sampling_rate: 16000
+bf16: true
+attn_implementation: null          # e.g. "sdpa" or "flash_attention_2"
+gradient_checkpointing: false
+
+# --- LoRA ---
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+
+# --- prompt ---
+instruction: "Transcribe the following audio into English text."
+system_prompt: "You are Granite, developed by IBM. You are a helpful AI assistant."
+
+# --- generation / rollout (transformers_colocated) ---
+num_generations: 4
+temperature: 1.0
+top_p: 0.95
+max_new_tokens: 128
+
+# --- training ---
+learning_rate: 1.0e-5
+batch_size: 1
+gradient_accumulation_steps: 8
+max_steps: 200                     # override with --max_steps
+clip_epsilon: 0.2
+ppo_epochs: 1
+advantage_eps: 1.0e-6
+max_grad_norm: 1.0
+kl_beta: 0.0                       # optional KL-to-old penalty; 0 disables
+warmup_steps: 0
+seed: 42
+log_every: 1
+save_every: 0                      # 0 = only save the final adapter
+keep_apostrophe: true
+
+# --- data ---
+train_dataset:
+  name: librispeech_train_clean_100
+  hf_path: openslr/librispeech_asr
+  config: clean
+  split: train.100                 # train-clean-100
+  audio_column: audio
+  text_column: text
+  trust_remote_code: true
+
+eval_datasets:
+  - name: librispeech_test_clean
+    hf_path: openslr/librispeech_asr
+    config: clean
+    split: test
+    audio_column: audio
+    text_column: text
+    trust_remote_code: true
+  - name: librispeech_test_other
+    hf_path: openslr/librispeech_asr
+    config: other
+    split: test
+    audio_column: audio
+    text_column: text
+    trust_remote_code: true
+  - name: fleurs_en_us_test
+    hf_path: google/fleurs
+    config: en_us
+    split: test
+    audio_column: audio
+    text_column: transcription
+    trust_remote_code: true
+
+max_train_samples: null
+max_eval_samples: null
+eval_batch_size: 1
+eval_max_new_tokens: 200
+
+# --- output / hub / logging ---
+output_dir: outputs/asr_grpo_baseline
+report_to_wandb: true
+wandb_project: asr_grpo_baseline
+wandb_entity: null
+push_to_hub: false
+hub_repo_id: null
+hf_username: null

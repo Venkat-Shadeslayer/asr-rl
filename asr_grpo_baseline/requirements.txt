@@ -1,0 +1,20 @@
+# Core ML stack. granite-speech support requires a recent transformers.
+torch>=2.2
+torchaudio>=2.2
+transformers>=4.52.0
+accelerate>=0.30.0
+peft>=0.11.0
+datasets>=2.19.0
+evaluate>=0.4.0
+jiwer>=3.0.0
+wandb>=0.17.0
+
+# Audio / data utilities used by the HF Audio feature.
+soundfile>=0.12.1
+librosa>=0.10.0
+numpy>=1.24
+PyYAML>=6.0
+huggingface_hub>=0.23.0
+
+# Dev / testing.
+pytest>=7.0
